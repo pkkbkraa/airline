@@ -1,14 +1,27 @@
 @echo off
 :: Alrline Windows installer
+:: Usage:
+::   install.bat            interactive (pause on done / errors)
+::   install.bat /silent    silent mode (no pause; called from run.bat after git pull)
 setlocal enabledelayedexpansion
 
 cd /d "%~dp0"
+
+set "ALRLINE_SILENT="
+if /i "%~1"=="/silent" set "ALRLINE_SILENT=1"
+if /i "%~1"=="--silent" set "ALRLINE_SILENT=1"
+
+if defined ALRLINE_SILENT (
+    :: silent 模式由 run.bat 在 git pull 後觸發；強制重新安裝套件
+    if exist .venv\.alrline_packages_v2 del /q .venv\.alrline_packages_v2 >nul 2>nul
+)
 
 echo ============================================
 echo  Alrline - Windows Installer
 echo ============================================
 echo.
 echo Project dir: %CD%
+if defined ALRLINE_SILENT echo Mode: silent (auto-update from run.bat)
 echo.
 
 :: --- 1. Check / install Python ---
@@ -97,10 +110,12 @@ echo ============================================
 echo  Install complete
 echo ============================================
 echo.
+if defined ALRLINE_SILENT goto DONE_SILENT
 echo To start the service: double-click run.bat
 echo The browser will open http://127.0.0.1:8000 automatically.
 echo.
 pause
+:DONE_SILENT
 exit /b 0
 
 
@@ -156,24 +171,24 @@ echo          Settings -^> Apps -^> Advanced app settings -^> App execution alia
 echo          Turn OFF python.exe and python3.exe
 echo     4. Close all cmd windows, open a new one, re-run install.bat
 echo.
-pause
+if not defined ALRLINE_SILENT pause
 exit /b 1
 
 :VENV_FAIL
 echo [ERROR] Failed to create .venv
 echo   Try manually:  !PY_LAUNCHER! -m venv .venv
-pause
+if not defined ALRLINE_SILENT pause
 exit /b 1
 
 :PIP_FAIL
 echo [ERROR] Package install failed. Check network, or run manually:
 echo   .venv\Scripts\activate.bat
 echo   pip install -r requirements.txt
-pause
+if not defined ALRLINE_SILENT pause
 exit /b 1
 
 :PW_FAIL
 echo [ERROR] Playwright Chromium download failed.
 echo   Activate .venv later and run: python -m playwright install chromium
-pause
+if not defined ALRLINE_SILENT pause
 exit /b 1

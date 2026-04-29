@@ -9,3 +9,9 @@ data/screenshots/
 .DS_Store
 .idea/
 .vscode/
+
+# Deploy key 私鑰 / 公鑰（隨安裝包派送，不進版控）
+deploy_key
+deploy_key.pub
+# bootstrap.bat 內含私鑰，獨立派發，不進版控
+bootstrap.bat
