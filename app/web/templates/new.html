@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title or '新增代訂' }}{% endblock %}
+{% block body %}
+{% set v = values or {} %}
+<h1>{{ page_title or '新增代訂任務' }}</h1>
+<form class="card" method="post" action="{{ form_action or '/jobs' }}">
+
+  <h2 style="font-size: 16px;">旅客資料</h2>
+  <div class="grid-2">
+    <div>
+      <label>客戶全名 <span style="color:red">*</span></label>
+      <input name="customer_name" required placeholder="汪志陽" value="{{ v.customer_name or '' }}">
+    </div>
+    <div>
+      <label>稱謂</label>
+      <select name="title">
+        <option value="MR" {% if v.title == 'MR' %}selected{% endif %}>先生</option>
+        <option value="MS" {% if v.title == 'MS' %}selected{% endif %}>女士</option>
+      </select>
+    </div>
+    <div>
+      <label>身分證字號 <span style="color:red">*</span></label>
+      <input name="id_number" required placeholder="N124951855" value="{{ v.id_number or '' }}">
+    </div>
+    <div>
+      <label>出生日期 <span style="color:red">*</span></label>
+      <input name="birthday" type="date" required value="{{ v.birthday or '' }}">
+    </div>
+    <div>
+      <label>行動電話 <span style="color:red">*</span></label>
+      <input name="mobile" required placeholder="0975528011" value="{{ v.mobile or '' }}">
+      <p class="hint">台灣手機號碼，系統自動處理 +886</p>
+    </div>
+    <div>
+      <label>Email <span style="color:red">*</span></label>
+      <input name="email" type="email" required value="{{ v.email or '' }}">
+    </div>
+  </div>
+
+  <h2 style="font-size: 16px; margin-top: 20px;">行程</h2>
+  <div class="grid-2">
+    <div>
+      <label>行程類型</label>
+      <select name="trip_type" id="trip_type" onchange="toggleReturn()">
+        <option value="OW" {% if v.trip_type == 'OW' or not v.trip_type %}selected{% endif %}>單程</option>
+        <option value="RT" {% if v.trip_type == 'RT' %}selected{% endif %}>來回</option>
+      </select>
+    </div>
+    <div></div>
+    <div>
+      <label>出發地 <span style="color:red">*</span></label>
+      <select name="origin" required>
+        {% for a in airports %}
+          <option value="{{ a }}" {% if v.origin == a %}selected{% endif %}>{{ airport_names[a] }}（{{ a }}）</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>目的地 <span style="color:red">*</span></label>
+      <select name="destination" required>
+        {% for a in airports %}
+          <option value="{{ a }}"
+            {% if v.destination %}{% if v.destination == a %}selected{% endif %}{% elif a == 'TSA' %}selected{% endif %}>
+            {{ airport_names[a] }}（{{ a }}）
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>去程日期（起） <span style="color:red">*</span></label>
+      <input name="depart_date" type="date" required value="{{ v.depart_date or '' }}">
+    </div>
+    <div>
+      <label>去程日期（迄）</label>
+      <input name="depart_date_end" type="date" value="{{ v.depart_date_end or '' }}">
+      <p class="hint">留空 = 單日；設定後由近→遠逐日試，沒票換下一天</p>
+    </div>
+    <div>
+      <label>去程時段</label>
+      <select name="outbound_period">
+        <option value="" {% if not v.outbound_period %}selected{% endif %}>不限</option>
+        <option value="AM" {% if v.outbound_period == 'AM' %}selected{% endif %}>上午（12:00 前起飛）</option>
+        <option value="PM" {% if v.outbound_period == 'PM' %}selected{% endif %}>下午（12:00 後起飛）</option>
+      </select>
+    </div>
+    <div></div>
+    <div class="return-row" style="display:none;">
+      <label>回程日期（起） <span style="color:red">*</span></label>
+      <input name="return_date" type="date" value="{{ v.return_date or '' }}">
+      <p class="hint">只有來回票才需要</p>
+    </div>
+    <div class="return-row" style="display:none;">
+      <label>回程日期（迄）</label>
+      <input name="return_date_end" type="date" value="{{ v.return_date_end or '' }}">
+      <p class="hint">留空 = 單日；每個去程日期會配合所有回程日期試</p>
+    </div>
+    <div class="return-row" style="display:none;">
+      <label>回程時段</label>
+      <select name="inbound_period">
+        <option value="" {% if not v.inbound_period %}selected{% endif %}>不限</option>
+        <option value="AM" {% if v.inbound_period == 'AM' %}selected{% endif %}>上午（12:00 前起飛）</option>
+        <option value="PM" {% if v.inbound_period == 'PM' %}selected{% endif %}>下午（12:00 後起飛）</option>
+      </select>
+    </div>
+    <div class="return-row" style="display:none;"></div>
+    <div>
+      <label>票種</label>
+      <select name="fare_code">
+        {% set codes = [('ADT_FULL', '全票'), ('SENIOR', '敬老'), ('DISABLED', '愛心'),
+                        ('RESIDENT', '離島居民'), ('RESIDENT_SENIOR', '居民敬老'),
+                        ('RESIDENT_DISABLED', '居民愛心')] %}
+        {% for code, label in codes %}
+          <option value="{{ code }}"
+            {% if v.fare_code == code or (not v.fare_code and code == 'ADT_FULL') %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <button class="btn btn-primary" type="submit">{{ submit_label or '建立任務' }}</button>
+    <a href="{% if mode == 'edit' and job_id %}/jobs/{{ job_id }}{% else %}/{% endif %}" class="btn">取消</a>
+  </div>
+</form>
+
+<script>
+function toggleReturn() {
+  const rt = document.getElementById('trip_type').value === 'RT';
+  document.querySelectorAll('.return-row').forEach(el => {
+    el.style.display = rt ? '' : 'none';
+  });
+  document.querySelector("input[name=return_date]").required = rt;
+}
+toggleReturn();
+</script>
+{% endblock %}

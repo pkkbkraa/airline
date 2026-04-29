@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/captcha_samples/*.png
+data/screenshots/
+.DS_Store
+.idea/
+.vscode/

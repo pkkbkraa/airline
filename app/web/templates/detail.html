@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}任務 #{{ row.id }}{% endblock %}
+{% block body %}
+<h1>任務 #{{ row.id }} — {{ row.customer_name }}
+  <span id="job-status-badge" class="status status-{{ row.status }}">{{ row.status }}</span>
+</h1>
+<p><a href="/">← 返回清單</a></p>
+
+<div class="card">
+  <h2 style="font-size: 16px;">行程</h2>
+  <div class="grid-2">
+    <div><label>行程類型</label>{{ row.trip_type }}</div>
+    <div><label>航線</label>{{ airport_names[row.origin] }}（{{ row.origin }}）→ {{ airport_names[row.destination] }}（{{ row.destination }}）</div>
+    <div><label>去程日期區間</label>{{ row.date_start }} ~ {{ row.date_end }}</div>
+    <div><label>回程日期區間</label>
+      {% if row.return_date %}
+        {{ row.return_date }}{% if row.return_date_end and row.return_date != row.return_date_end %} ~ {{ row.return_date_end }}{% endif %}
+      {% else %}-{% endif %}
+    </div>
+    <div><label>已試日期</label><span id="job-tried-dates">{% for d in row.tried_dates %}{{ d }}{% if not loop.last %}, {% endif %}{% endfor %}</span></div>
+    <div><label>成功日期</label><span id="job-booked-date">{{ row.booked_date or '-' }}</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="font-size: 16px;">旅客 / 聯絡</h2>
+  {% set pax = spec.passengers[0] %}
+  <div class="grid-2">
+    <div><label>姓名</label>{{ pax.full_name_zh or (pax.last_name_en ~ ' ' ~ pax.first_name_en) }}</div>
+    <div><label>稱謂</label>{{ pax.title }}</div>
+    <div><label>身分證</label>{{ pax.id_number or '-' }}</div>
+    <div><label>出生</label>{{ pax.birthday }}</div>
+    <div><label>手機</label>+{{ spec.contact.mobile_national }} {{ spec.contact.mobile_number }}</div>
+    <div><label>Email</label>{{ spec.contact.email }}</div>
+  </div>
+</div>
+
+<div id="payment-screenshot-card" class="card" style="{% if not row.payment_screenshot %}display:none;{% endif %}">
+  <h2 style="font-size: 16px;">付款頁截圖</h2>
+  <img id="payment-screenshot-img"
+       src="{% if row.payment_screenshot %}/screenshots/{{ row.payment_screenshot.split('/')[-1] }}{% endif %}"
+       style="max-width:100%; border: 1px solid #ddd; border-radius: 4px;">
+</div>
+
+<div id="error-message-card" class="card" style="background: #fff3f3; {% if not row.error_message %}display:none;{% endif %}">
+  <h2 style="font-size: 16px; color: #c00;">錯誤訊息</h2>
+  <pre id="error-message-pre">{{ row.error_message or '' }}</pre>
+</div>
+
+<div class="card">
+  <h2 style="font-size: 16px;">操作 <span class="hint" id="actions-updated" style="font-weight: normal;"></span></h2>
+  <div id="actions-content">
+    {% if row.status in ('pending', 'no_availability', 'failed', 'cancelled') and not running %}
+      <form class="inline" method="post" action="/jobs/{{ row.id }}/run">
+        <button class="btn btn-primary" type="submit">▶ 執行（依日期區間由近→遠試）</button>
+      </form>
+    {% endif %}
+
+    {% if row.status == "waiting_payment" %}
+      <form class="inline" method="post" action="/jobs/{{ row.id }}/mark">
+        <input type="hidden" name="status" value="done">
+        <input name="pnr" placeholder="PNR（選填）" style="width: 120px; display: inline-block;">
+        <button class="btn btn-success" type="submit">✓ 我已付款完成</button>
+      </form>
+      <form class="inline" method="post" action="/jobs/{{ row.id }}/mark">
+        <input type="hidden" name="status" value="cancelled">
+        <button class="btn btn-danger" type="submit">✗ 取消（放棄付款）</button>
+      </form>
+      <p class="hint">→ 此任務已到付款頁，請到 Playwright 瀏覽器視窗手動刷卡並完成 3DS</p>
+    {% endif %}
+
+    {% if not running %}
+      <form class="inline" method="post" action="/jobs/{{ row.id }}/delete"
+            onsubmit="return confirm('確定刪除?')">
+        <button class="btn btn-danger" type="submit">刪除任務</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function () {
+  const JOB_ID = {{ row.id }};
+  const REFRESH_MS = 5000;
+  const ACTIVE_STATUSES = new Set(["running", "waiting_payment", "pending"]);
+
+  function escapeHtml(s) {
+    if (s == null) return "";
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function updateBadge(status) {
+    const el = document.getElementById("job-status-badge");
+    el.className = "status status-" + status;
+    el.textContent = status;
+  }
+
+  function updateTriedDates(list) {
+    document.getElementById("job-tried-dates").textContent = (list || []).join(", ");
+  }
+
+  function updateBookedDate(d) {
+    document.getElementById("job-booked-date").textContent = d || "-";
+  }
+
+  function updatePaymentScreenshot(file) {
+    const card = document.getElementById("payment-screenshot-card");
+    const img = document.getElementById("payment-screenshot-img");
+    if (file) {
+      const newSrc = "/screenshots/" + file;
+      if (img.getAttribute("src") !== newSrc) img.setAttribute("src", newSrc);
+      card.style.display = "";
+    } else {
+      card.style.display = "none";
+    }
+  }
+
+  function updateErrorMessage(msg) {
+    const card = document.getElementById("error-message-card");
+    const pre = document.getElementById("error-message-pre");
+    if (msg) {
+      pre.textContent = msg;
+      card.style.display = "";
+    } else {
+      card.style.display = "none";
+    }
+  }
+
+  function buildActions(d) {
+    const parts = [];
+    if (d.can_run) {
+      parts.push(`
+        <form class="inline" method="post" action="/jobs/${d.id}/run">
+          <button class="btn btn-primary" type="submit">▶ 執行（依日期區間由近→遠試）</button>
+        </form>`);
+    }
+    if (d.is_waiting_payment) {
+      parts.push(`
+        <form class="inline" method="post" action="/jobs/${d.id}/mark">
+          <input type="hidden" name="status" value="done">
+          <input name="pnr" placeholder="PNR（選填）" style="width: 120px; display: inline-block;">
+          <button class="btn btn-success" type="submit">✓ 我已付款完成</button>
+        </form>
+        <form class="inline" method="post" action="/jobs/${d.id}/mark">
+          <input type="hidden" name="status" value="cancelled">
+          <button class="btn btn-danger" type="submit">✗ 取消（放棄付款）</button>
+        </form>
+        <p class="hint">→ 此任務已到付款頁，請到 Playwright 瀏覽器視窗手動刷卡並完成 3DS</p>`);
+    }
+    if (d.can_delete) {
+      parts.push(`
+        <form class="inline" method="post" action="/jobs/${d.id}/delete"
+              onsubmit="return confirm('確定刪除?')">
+          <button class="btn btn-danger" type="submit">刪除任務</button>
+        </form>`);
+    }
+    document.getElementById("actions-content").innerHTML = parts.join("");
+  }
+
+  function activeElementIsPnrInput() {
+    const ae = document.activeElement;
+    return ae && ae.tagName === "INPUT" && ae.getAttribute("name") === "pnr";
+  }
+
+  function updateWorker(w) {
+    const enabledEl = document.getElementById("worker-enabled-state");
+    if (!enabledEl) return;
+    enabledEl.dataset.enabled = w.enabled ? "1" : "0";
+    enabledEl.textContent = w.enabled ? "● 運轉中" : "⏸ 已暫停";
+    enabledEl.style.color = w.enabled ? "#28a745" : "#aaa";
+
+    const currentEl = document.getElementById("worker-current-link");
+    if (currentEl) {
+      if (w.running_count) {
+        currentEl.style.display = "";
+        currentEl.innerHTML = `· <a href="/?status=running">正跑 ${w.running_count} 筆</a>`;
+      } else {
+        currentEl.style.display = "none";
+        currentEl.innerHTML = "";
+      }
+    }
+    const pauseForm = document.getElementById("worker-pause-form");
+    const resumeForm = document.getElementById("worker-resume-form");
+    if (pauseForm) pauseForm.style.display = w.enabled ? "inline" : "none";
+    if (resumeForm) resumeForm.style.display = w.enabled ? "none" : "inline";
+  }
+
+  async function refresh() {
+    try {
+      const res = await fetch(`/api/jobs/${JOB_ID}`, { headers: { "Accept": "application/json" } });
+      if (res.status === 404) {
+        document.getElementById("actions-updated").textContent = "（任務已被刪除）";
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const d = await res.json();
+      updateBadge(d.status);
+      updateTriedDates(d.tried_dates);
+      updateBookedDate(d.booked_date);
+      updatePaymentScreenshot(d.payment_screenshot_file);
+      updateErrorMessage(d.error_message);
+      // 若使用者正在輸入 PNR，不要重建按鈕區（避免清掉輸入內容）
+      if (!activeElementIsPnrInput()) buildActions(d);
+      updateWorker(d.worker || {});
+      const t = new Date();
+      document.getElementById("actions-updated").textContent =
+        `（更新於 ${t.getHours().toString().padStart(2,"0")}:${t.getMinutes().toString().padStart(2,"0")}:${t.getSeconds().toString().padStart(2,"0")}）`;
+    } catch (e) {
+      document.getElementById("actions-updated").textContent = `（更新失敗：${e.message}）`;
+    }
+  }
+
+  setInterval(refresh, REFRESH_MS);
+  refresh();
+})();
+</script>
+{% endblock %}

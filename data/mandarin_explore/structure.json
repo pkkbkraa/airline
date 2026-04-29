@@ -1,0 +1,630 @@
+{
+  "meta": {
+    "url": "https://www.mandarin-airlines.com/b2c/bookingnpurchase",
+    "title": "華信航空 Mandarin Airlines"
+  },
+  "forms": [
+    {
+      "name": "",
+      "id": "mobileHeaderSearch",
+      "action": "https://www.mandarin-airlines.com/Home/Search",
+      "method": "post"
+    },
+    {
+      "name": "",
+      "id": "searchForm",
+      "action": "https://www.mandarin-airlines.com/Home/Search",
+      "method": "post"
+    },
+    {
+      "name": "form1",
+      "id": "form1",
+      "action": "https://www.mandarin-airlines.com/b2c/BookingNPurchase/SearchFlight",
+      "method": "post"
+    },
+    {
+      "name": "",
+      "id": "mobileHeaderSearch",
+      "action": "https://www.mandarin-airlines.com/Home/Search",
+      "method": "post"
+    }
+  ],
+  "fields": [
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "__RequestVerificationToken",
+      "id": null,
+      "placeholder": null,
+      "value": "NKeg-Bv-3lQ9_MKx6_6pOZpRieYOSV9OdAIkyz79ybcAEDIsfHBXk16hNOTlvRL5Q4Qwbt9zJewIzjgy",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "keyword",
+      "id": null,
+      "placeholder": "搜尋",
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchRootDirectoryId",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "directoryId",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "page",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "pageSize",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "__RequestVerificationToken",
+      "id": null,
+      "placeholder": null,
+      "value": "AbaIdk9Xom33najMcWnRhU7o7gd3VWBSBLssFkdU-MbKvvOW92FPiQWVvAkl_ThKLEjj26_hoYsLtGtV",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "keyword",
+      "id": null,
+      "placeholder": "搜尋",
+      "value": "",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchRootDirectoryId",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "directoryId",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "page",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "pageSize",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": null,
+      "id": "searchSubmit",
+      "placeholder": null,
+      "value": "",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": null,
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.lang",
+      "id": null,
+      "placeholder": null,
+      "value": "zh-TW",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.DepartureCity",
+      "id": "DepartureCity",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.ArrivalCity",
+      "id": "ArrivalCity",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.DepartureDate",
+      "id": "DepartureDate",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.ReturnDate",
+      "id": "ReturnDate",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.ItinType",
+      "id": "ItinType",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.PassengerNo",
+      "id": "PassengerNo",
+      "placeholder": null,
+      "value": "0",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.InfantNo",
+      "id": "InfantNo",
+      "placeholder": null,
+      "value": "0",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.PetOnly",
+      "id": "PetOnly",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchOptionKey",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.cf_turnstile_response",
+      "id": "cf_turnstile_response",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchModel.ipCheck",
+      "id": "isCheck",
+      "placeholder": null,
+      "value": "false",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "name": "searchOption.trip1",
+      "id": "trip_oneway",
+      "placeholder": null,
+      "value": "OneWay",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "name": "searchOption.trip1",
+      "id": "trip_return",
+      "placeholder": null,
+      "value": "Return",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "searchOption.departureCity1",
+      "id": "departureCity1",
+      "placeholder": null,
+      "value": "",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "searchOption.arrivalCity1",
+      "id": "arrivalCity1",
+      "placeholder": null,
+      "value": "",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "deptDate4",
+      "id": "deptDate4",
+      "placeholder": "YYYY/MM/DD",
+      "value": "2026-04-25",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "searchOption.rtDeptDate1",
+      "id": "rtDeptDate1",
+      "placeholder": "YYYY/MM/DD",
+      "value": "2026-04-25",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "searchOption.rtRetDate1",
+      "id": "rtRetDate1",
+      "placeholder": "YYYY/MM/DD",
+      "value": "2026-04-25",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": null,
+      "id": "mydropdownmenu",
+      "placeholder": null,
+      "value": "",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "button",
+      "name": null,
+      "id": "btnMinusADT",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "button",
+      "name": null,
+      "id": "btnAddADT",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "button",
+      "name": null,
+      "id": "btnMinusCNN",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "button",
+      "name": null,
+      "id": "btnAddCNN",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchOption.PetOnly",
+      "id": "chkPetOnly",
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": null,
+      "id": "querybtn",
+      "placeholder": null,
+      "value": "",
+      "visibility": "visible",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": null,
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": null,
+      "id": "btnSubmit",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchOption.ipCheck",
+      "id": "isCheck",
+      "placeholder": null,
+      "value": "false",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": null,
+      "id": "arrivalCityOrg",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": null,
+      "id": "arrivalCityOrg2",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "TXID",
+      "id": null,
+      "placeholder": null,
+      "value": "fe74e734-0490-4f11-9c89-ada2049ba9e9",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "__RequestVerificationToken",
+      "id": null,
+      "placeholder": null,
+      "value": "GYEh_f3Gg_oB3FuxAO0RvcjXQJjQcRtlPt7v7NKva07EA5714OPqNOj7hGq9eeXLZi8CJyTdytarHRgY",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "keyword",
+      "id": null,
+      "placeholder": "搜尋",
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "searchRootDirectoryId",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "directoryId",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "page",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "input",
+      "type": "hidden",
+      "name": "pageSize",
+      "id": null,
+      "placeholder": null,
+      "value": "",
+      "visibility": "hidden",
+      "aria": null
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": null,
+      "id": "AcceptCookiePolicyButton",
+      "placeholder": null,
+      "value": "",
+      "visibility": "offscreen",
+      "aria": null
+    }
+  ],
+  "airports": {
+    "departureCity1": [
+      {
+        "value": "",
+        "text": "-- 請選擇 --",
+        "selected": true
+      },
+      {
+        "value": "TSA",
+        "text": "松山 (TSA)",
+        "selected": false
+      },
+      {
+        "value": "RMQ",
+        "text": "台中 (RMQ)",
+        "selected": false
+      },
+      {
+        "value": "KHH",
+        "text": "高雄 (KHH)",
+        "selected": false
+      },
+      {
+        "value": "HUN",
+        "text": "花蓮 (HUN)",
+        "selected": false
+      },
+      {
+        "value": "TTT",
+        "text": "台東 (TTT)",
+        "selected": false
+      },
+      {
+        "value": "KNH",
+        "text": "金門 (KNH)",
+        "selected": false
+      },
+      {
+        "value": "MZG",
+        "text": "澎湖 (MZG)",
+        "selected": false
+      },
+      {
+        "value": "LZN",
+        "text": "南竿 (LZN)",
+        "selected": false
+      }
+    ],
+    "arrivalCity1": [
+      {
+        "value": "",
+        "text": "-- 請選擇 --",
+        "selected": true
+      }
+    ]
+  },
+  "tripOptions": {
+    "trip_oneway": true,
+    "trip_return": true
+  },
+  "captchaHints": {
+    "cf_turnstile_response": true,
+    "turnstile_widgets": 0,
+    "cf_iframe": 0
+  },
+  "form1Action": "https://www.mandarin-airlines.com/b2c/BookingNPurchase/SearchFlight"
+}

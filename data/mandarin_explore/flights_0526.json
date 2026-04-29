@@ -1,0 +1,142 @@
+[
+  {
+    "index": 0,
+    "flight_no": "AE-1261",
+    "times": [
+      "06:40",
+      "08:00"
+    ],
+    "aircraft": "AT7",
+    "price2": "--",
+    "price3": "--",
+    "onclick": "doConfirm(1261)",
+    "flight_id": "1261",
+    "bookable": false
+  },
+  {
+    "index": 1,
+    "flight_no": "AE-1263",
+    "times": [
+      "08:10",
+      "09:30"
+    ],
+    "aircraft": "AT7",
+    "price2": "--",
+    "price3": "--",
+    "onclick": "doConfirm(1263)",
+    "flight_id": "1263",
+    "bookable": false
+  },
+  {
+    "index": 2,
+    "flight_no": "AE-1265",
+    "times": [
+      "10:20",
+      "11:40"
+    ],
+    "aircraft": "AT7",
+    "price2": "--",
+    "price3": "--",
+    "onclick": "doConfirm(1265)",
+    "flight_id": "1265",
+    "bookable": false
+  },
+  {
+    "index": 3,
+    "flight_no": "AE-1269",
+    "times": [
+      "11:50",
+      "13:10"
+    ],
+    "aircraft": null,
+    "price2": "$2,288起",
+    "price3": "$1,388起",
+    "onclick": "ShowFareInfo(1269)",
+    "flight_id": "1269",
+    "bookable": true
+  },
+  {
+    "index": 4,
+    "flight_no": "AE-2069",
+    "times": [
+      "13:00",
+      "14:05"
+    ],
+    "aircraft": null,
+    "price2": "$2,288起",
+    "price3": "$1,388起",
+    "onclick": "ShowFareInfo(2069)",
+    "flight_id": "2069",
+    "bookable": true
+  },
+  {
+    "index": 5,
+    "flight_no": "AE-1271",
+    "times": [
+      "13:55",
+      "15:15"
+    ],
+    "aircraft": "AT7",
+    "price2": "--",
+    "price3": "--",
+    "onclick": "doConfirm(1271)",
+    "flight_id": "1271",
+    "bookable": false
+  },
+  {
+    "index": 6,
+    "flight_no": "AE-1273",
+    "times": [
+      "14:40",
+      "16:00"
+    ],
+    "aircraft": null,
+    "price2": "$2,088起",
+    "price3": "$1,388起",
+    "onclick": "ShowFareInfo(1273)",
+    "flight_id": "1273",
+    "bookable": true
+  },
+  {
+    "index": 7,
+    "flight_no": "AE-1275",
+    "times": [
+      "16:50",
+      "17:55"
+    ],
+    "aircraft": null,
+    "price2": "$2,088起",
+    "price3": "$1,388起",
+    "onclick": "ShowFareInfo(1275)",
+    "flight_id": "1275",
+    "bookable": true
+  },
+  {
+    "index": 8,
+    "flight_no": "AE-1277",
+    "times": [
+      "17:30",
+      "18:50"
+    ],
+    "aircraft": null,
+    "price2": "$2,088起",
+    "price3": "$1,388起",
+    "onclick": "ShowFareInfo(1277)",
+    "flight_id": "1277",
+    "bookable": true
+  },
+  {
+    "index": 9,
+    "flight_no": "AE-1279",
+    "times": [
+      "18:25",
+      "19:45"
+    ],
+    "aircraft": "AT7",
+    "price2": "--",
+    "price3": "--",
+    "onclick": "doConfirm(1279)",
+    "flight_id": "1279",
+    "bookable": false
+  }
+]

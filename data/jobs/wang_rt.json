@@ -1,0 +1,34 @@
+{
+  "id": "wang_rt_20260430_20260503",
+  "trip_type": "RT",
+  "outbound": {
+    "origin": "KNH",
+    "destination": "TSA",
+    "depart_date": "2026/04/30",
+    "prefer_dep_time": "08:55"
+  },
+  "inbound": {
+    "origin": "TSA",
+    "destination": "KNH",
+    "depart_date": "2026/05/03"
+  },
+  "passengers": [
+    {
+      "title": "MR",
+      "full_name_zh": "汪志陽",
+      "birthday": "1986/09/06",
+      "id_number": "N124951855",
+      "nationality": "TW"
+    }
+  ],
+  "contact": {
+    "mobile_number": "975528011",
+    "email": "henrywang906@qq.com"
+  },
+  "fares": [
+    {
+      "code": "ADT_FULL",
+      "quantity": 1
+    }
+  ]
+}

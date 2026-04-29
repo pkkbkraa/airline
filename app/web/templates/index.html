@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}任務清單{% endblock %}
+{% block body %}
+<h1>代訂任務</h1>
+<div id="filter-bar" style="margin-bottom: 12px; font-size: 13px;">
+  篩選：
+  <a href="/" data-filter="">全部 (<span data-count="all">{{ counts.values() | sum }}</span>)</a> |
+  <a href="/?status=pending" data-filter="pending">待處理 (<span data-count="pending">{{ counts.get('pending', 0) }}</span>)</a> |
+  <a href="/?status=running" data-filter="running">執行中 (<span data-count="running">{{ counts.get('running', 0) }}</span>)</a> |
+  <a href="/?status=waiting_payment" data-filter="waiting_payment">等付款 (<span data-count="waiting_payment">{{ counts.get('waiting_payment', 0) }}</span>)</a> |
+  <a href="/?status=done" data-filter="done">已完成 (<span data-count="done">{{ counts.get('done', 0) }}</span>)</a> |
+  <a href="/?status=no_availability" data-filter="no_availability">沒票 (<span data-count="no_availability">{{ counts.get('no_availability', 0) }}</span>)</a> |
+  <a href="/?status=failed" data-filter="failed">失敗 (<span data-count="failed">{{ counts.get('failed', 0) }}</span>)</a>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>客戶</th>
+      <th>行程</th>
+      <th>日期區間</th>
+      <th>回程</th>
+      <th>狀態</th>
+      <th>已試日期</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody id="jobs-tbody">
+    <tr><td colspan="8" style="text-align: center; color: #888;">載入中…</td></tr>
+  </tbody>
+</table>
+
+<p class="hint" style="margin-top: 12px;">
+  * 自動更新中 <span id="last-updated"></span>
+</p>
+
+<script>
+(function () {
+  const FILTER = {{ filter_status | tojson }};
+  const TBODY = document.getElementById("jobs-tbody");
+  const LAST_UPDATED = document.getElementById("last-updated");
+  const REFRESH_MS = 5000;
+
+  function escapeHtml(s) {
+    if (s == null) return "";
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function dateRange(start, end) {
+    if (!start) return "-";
+    if (!end || start === end) return escapeHtml(start);
+    return `${escapeHtml(start)} ~ ${escapeHtml(end)}`;
+  }
+
+  function returnRange(start, end) {
+    if (!start) return "-";
+    if (end && start !== end) return `${escapeHtml(start)} ~ ${escapeHtml(end)}`;
+    return escapeHtml(start);
+  }
+
+  // 使用者可手動切換的目標狀態（與後端 USER_SETTABLE_STATUSES 同步）
+  const SETTABLE_STATUSES = ["pending", "done", "no_availability", "failed", "cancelled"];
+  const STATUS_LABEL = {
+    pending: "待處理",
+    running: "執行中",
+    waiting_payment: "等付款",
+    done: "已完成",
+    no_availability: "沒票",
+    failed: "失敗",
+    cancelled: "取消",
+  };
+
+  function statusCell(r) {
+    // 真正執行中（搜尋/選機/旅客頁）才禁止改；waiting_payment 允許手動標 done
+    if (r.status === "running") {
+      return `<span class="status status-running">${escapeHtml(STATUS_LABEL.running)}</span>`;
+    }
+    const optsHtml = SETTABLE_STATUSES.map(s => {
+      const sel = s === r.status ? " selected" : "";
+      const label = STATUS_LABEL[s] || s;
+      return `<option value="${s}"${sel}>${label}</option>`;
+    }).join("");
+    // 若目前狀態不在可選清單內（例如 waiting_payment），補一個唯讀選項顯示原值
+    let extra = "";
+    if (!SETTABLE_STATUSES.includes(r.status)) {
+      extra = `<option value="${escapeHtml(r.status)}" selected disabled>${escapeHtml(STATUS_LABEL[r.status] || r.status)}</option>`;
+    }
+    return `
+      <select class="status-select status-${escapeHtml(r.status)}"
+              data-job-id="${r.id}" data-current="${escapeHtml(r.status)}"
+              style="font-size: 12px; padding: 2px 4px; width: auto;">
+        ${extra}${optsHtml}
+      </select>`;
+  }
+
+  function rowHtml(r) {
+    const tried = (r.tried_dates || []).map(escapeHtml).join(", ");
+    const bookedLine = r.booked_date
+      ? `<br>→ 訂 <strong>${escapeHtml(r.booked_date)}</strong>`
+      : "";
+    const runBtn = r.can_run
+      ? `<form class="inline" method="post" action="/jobs/${r.id}/run">
+           <button class="btn btn-primary" type="submit">執行</button>
+         </form>`
+      : "";
+    // 編輯與刪除一樣，執行中時不可用（共用 can_delete 條件）
+    const editBtn = r.can_delete
+      ? `<a class="btn" href="/jobs/${r.id}/edit">編輯</a>`
+      : "";
+    const delBtn = r.can_delete
+      ? `<form class="inline" method="post" action="/jobs/${r.id}/delete"
+              onsubmit="return confirm('確定刪除 #${r.id}?')">
+           <button class="btn btn-danger" type="submit">刪除</button>
+         </form>`
+      : "";
+    return `
+      <tr>
+        <td><a href="/jobs/${r.id}">#${r.id}</a></td>
+        <td>${escapeHtml(r.customer_name)}</td>
+        <td>${escapeHtml(r.origin_name)} → ${escapeHtml(r.destination_name)}</td>
+        <td>${dateRange(r.date_start, r.date_end)}</td>
+        <td>${returnRange(r.return_date, r.return_date_end)}</td>
+        <td>${statusCell(r)}</td>
+        <td class="hint">${tried}${bookedLine}</td>
+        <td>${runBtn}${editBtn}${delBtn}</td>
+      </tr>`;
+  }
+
+  async function changeStatus(jobId, newStatus, selectEl) {
+    const prev = selectEl.dataset.current;
+    if (newStatus === prev) return;
+    selectEl.disabled = true;
+    try {
+      const fd = new FormData();
+      fd.append("status", newStatus);
+      const res = await fetch(`/jobs/${jobId}/mark`, {
+        method: "POST",
+        body: fd,
+        headers: { "X-Requested-With": "fetch" },
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+      selectEl.dataset.current = newStatus;
+      // 立刻拉一次最新狀態
+      refresh();
+    } catch (e) {
+      alert(`改狀態失敗：${e.message}`);
+      selectEl.value = prev;
+    } finally {
+      selectEl.disabled = false;
+    }
+  }
+
+  // 委派事件：tbody 內任何 .status-select change 都觸發
+  function bindStatusChange() {
+    TBODY.addEventListener("change", (ev) => {
+      const sel = ev.target.closest(".status-select");
+      if (!sel) return;
+      changeStatus(sel.dataset.jobId, sel.value, sel);
+    });
+  }
+
+  function emptyRow() {
+    return `<tr><td colspan="8" style="text-align: center; color: #888;">尚無任務。<a href="/new">建立第一筆</a></td></tr>`;
+  }
+
+  function updateCounts(counts) {
+    let total = 0;
+    document.querySelectorAll("[data-count]").forEach(el => {
+      const k = el.dataset.count;
+      if (k === "all") return;
+      const v = counts[k] || 0;
+      el.textContent = v;
+      total += v;
+    });
+    const allEl = document.querySelector('[data-count="all"]');
+    if (allEl) allEl.textContent = total;
+  }
+
+  function updateWorker(w) {
+    const enabledEl = document.getElementById("worker-enabled-state");
+    if (!enabledEl) return;
+    enabledEl.dataset.enabled = w.enabled ? "1" : "0";
+    enabledEl.textContent = w.enabled ? "● 運轉中" : "⏸ 已暫停";
+    enabledEl.style.color = w.enabled ? "#28a745" : "#aaa";
+
+    const currentEl = document.getElementById("worker-current-link");
+    if (currentEl) {
+      if (w.running_count) {
+        currentEl.style.display = "";
+        currentEl.innerHTML = `· <a href="/?status=running">正跑 ${w.running_count} 筆</a>`;
+      } else {
+        currentEl.style.display = "none";
+        currentEl.innerHTML = "";
+      }
+    }
+
+    const pauseForm = document.getElementById("worker-pause-form");
+    const resumeForm = document.getElementById("worker-resume-form");
+    if (pauseForm) pauseForm.style.display = w.enabled ? "inline" : "none";
+    if (resumeForm) resumeForm.style.display = w.enabled ? "none" : "inline";
+  }
+
+  let lastJobsKey = null;
+
+  async function refresh() {
+    try {
+      const url = FILTER ? `/api/jobs?status=${encodeURIComponent(FILTER)}` : "/api/jobs";
+      const res = await fetch(url, { headers: { "Accept": "application/json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const key = JSON.stringify(data.jobs);
+      // 只有資料真的變才重畫，避免使用者操作 dropdown 時被打斷
+      if (key !== lastJobsKey) {
+        TBODY.innerHTML = data.jobs.length ? data.jobs.map(rowHtml).join("") : emptyRow();
+        lastJobsKey = key;
+      }
+      updateCounts(data.counts || {});
+      updateWorker(data.worker || {});
+      const t = new Date();
+      LAST_UPDATED.textContent = `（${t.getHours().toString().padStart(2,"0")}:${t.getMinutes().toString().padStart(2,"0")}:${t.getSeconds().toString().padStart(2,"0")}）`;
+    } catch (e) {
+      LAST_UPDATED.textContent = `（更新失敗：${e.message}）`;
+    }
+  }
+
+  bindStatusChange();
+  setInterval(refresh, REFRESH_MS);
+  refresh();
+})();
+</script>
+{% endblock %}
