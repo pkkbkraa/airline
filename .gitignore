@@ -13,3 +13,9 @@ data/screenshots/
 # Deploy key 私鑰 / 公鑰（由你親自安裝時放進，不進版控）
 deploy_key
 deploy_key.pub
+
+# 打包產物 / 中介檔（PyInstaller）
+dist/
+build/
+*.spec
+app/_deploy_key_data.py
